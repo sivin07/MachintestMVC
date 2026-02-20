@@ -1,0 +1,25 @@
+﻿@model List<TEST.Models.StudentMarkModel>
+
+@{
+    ViewData["Title"] = "My Marks";
+}
+
+<h2 class="mb-4">My Academic Record</h2>
+
+<table class="table table-bordered table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>Subject</th>
+            <th>Marks</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var mark in Model)
+        {
+            <tr>
+                <td>@mark.SubjectName</td>
+                <td>@mark.Marks</td>
+            </tr>
+        }
+    </tbody>
+</table>

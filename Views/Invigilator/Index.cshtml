@@ -1,0 +1,164 @@
+﻿@model List<TEST.Models.StudentModel>
+
+@{
+    ViewData["Title"] = "Student List";
+}
+
+<h2 class="mb-4">Student List</h2>
+
+<table class="table table-bordered table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>Roll No</th>
+            <th>Name</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var student in Model)
+        {
+            <tr>
+                <td>@student.RollNumber</td>
+                <td>@student.Name</td>
+                <td>
+                    <button class="btn btn-sm btn-info"
+                            onclick="loadMarks(@student.StudentId)">
+                        View Marks
+                    </button>
+
+
+
+
+
+                    <button class="btn btn-warning btn-sm"
+                            onclick="editMarks(@student.StudentId)">
+                        Edit
+                    </button>
+                    <a class="btn btn-sm btn-danger">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+
+<!-- View Marks Modal -->
+<div class="modal fade" id="viewMarksModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Student Marks</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>=
+                            <th>Subject</th>
+                            <th>Marks</th>
+                        </tr>
+                    </thead>
+                    <tbody id="marksTableBody">
+                        <!-- JS will insert rows here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit  Marks Modal -->
+
+
+
+
+<div class="modal fade" id="editMarksModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="UpdateStudentMarks" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Marks</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <input type="hidden" id="StudentId" name="StudentId" />
+
+                    <div class="mb-2">
+                        <label>Maths</label>
+                        <input type="number" id="MathsMarks" name="MathsMarks" class="form-control" />
+                    </div>
+
+                    <div class="mb-2">
+                        <label>Physics</label>
+                        <input type="number" id="PhysicsMarks" name="PhysicsMarks" class="form-control" />
+                    </div>
+
+                    <div class="mb-2">
+                        <label>Chemistry</label>
+                        <input type="number" id="ChemistryMarks" name="ChemistryMarks" class="form-control" />
+                    </div>
+
+                    <div class="mb-2">
+                        <label>English</label>
+                        <input type="number" id="EnglishMarks" name="EnglishMarks" class="form-control" />
+                    </div>
+
+                    <div class="mb-2">
+                        <label>Programming</label>
+                        <input type="number" id="ProgrammingMarks" name="ProgrammingMarks" class="form-control" />
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+    function loadMarks(studentId) {
+
+        $.ajax({
+            url: '/Invigilator/GetStudentMarks',
+            type: 'GET',
+            data: { id: studentId },
+            success: function (data) {
+
+                var tableBody = '';
+
+                for (var i = 0; i < data.length; i++) {
+                    tableBody += '<tr>';
+                    tableBody += '<td>' + data[i].subjectName + '</td>';
+                    tableBody += '<td>' + data[i].marks + '</td>';
+                    tableBody += '</tr>';
+                }
+
+                $('#marksTableBody').html(tableBody);
+                $('#viewMarksModal').modal('show');
+            },
+            error: function () {
+                alert("Error loading marks.");
+            }
+        });
+    }
+
+    
+    function editMarks(studentId) {
+        $.get('/Invigilator/GetMarksForEdit', { id: studentId }, function (data) {
+
+            $('#StudentId').val(data.studentId);
+            $('#MathsMarks').val(data.mathsMarks);
+            $('#PhysicsMarks').val(data.physicsMarks);
+            $('#ChemistryMarks').val(data.chemistryMarks);
+            $('#EnglishMarks').val(data.englishMarks);
+            $('#ProgrammingMarks').val(data.programmingMarks);
+
+            $('#editMarksModal').modal('show');
+        });
+    }
+</script>
